@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Regulars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+  :root {
+    color-scheme: light dark;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    --ground: #efece2;
+    --surface: #fbf9f3;
+    --surface-2: #e3ddcb;
+    --ink: #241f1a;
+    --ink-soft: #746b5c;
+    --line: #d9d1bc;
+    --accent: #7a2e3e;
+    --accent-ink: #fbf5f0;
+    --accent-2: #93742a;
+    --shadow: 0 1px 2px rgba(36,31,26,0.06), 0 6px 20px rgba(36,31,26,0.08);
+
+    --role-0-bg: #f1dfe1; --role-0-fg: #7a2e3e;
+    --role-1-bg: #ece2c4; --role-1-fg: #7a5f18;
+    --role-2-bg: #dbe6d6; --role-2-fg: #3f6b3a;
+    --role-3-bg: #d8e4e6; --role-3-fg: #2f6570;
+    --role-4-bg: #e6dcee; --role-4-fg: #5f3f82;
+
+    --danger: #b3261e;
+    --danger-ink: #fbf5f0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #1a1613;
+      --surface: #221d18;
+      --surface-2: #2c251e;
+      --ink: #ede6d9;
+      --ink-soft: #a89b87;
+      --line: #3a3128;
+      --accent: #e08a9c;
+      --accent-ink: #1a1613;
+      --accent-2: #d9b65e;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+
+      --role-0-bg: #3c2429; --role-0-fg: #e6a8b4;
+      --role-1-bg: #362e1a; --role-1-fg: #d9c07a;
+      --role-2-bg: #223224; --role-2-fg: #9dc99a;
+      --role-3-bg: #1f2f32; --role-3-fg: #9bd0d6;
+      --role-4-bg: #2c2436; --role-4-fg: #c6a9e0;
+
+      --danger: #ff6b5b;
+      --danger-ink: #1a1613;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #1a1613;
+    --surface: #221d18;
+    --surface-2: #2c251e;
+    --ink: #ede6d9;
+    --ink-soft: #a89b87;
+    --line: #3a3128;
+    --accent: #e08a9c;
+    --accent-ink: #1a1613;
+    --accent-2: #d9b65e;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+
+    --role-0-bg: #3c2429; --role-0-fg: #e6a8b4;
+    --role-1-bg: #362e1a; --role-1-fg: #d9c07a;
+    --role-2-bg: #223224; --role-2-fg: #9dc99a;
+    --role-3-bg: #1f2f32; --role-3-fg: #9bd0d6;
+    --role-4-bg: #2c2436; --role-4-fg: #c6a9e0;
+
+    --danger: #ff6b5b;
+    --danger-ink: #1a1613;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "Work Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app, #landing {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  /* ---------- Landing ---------- */
+
+  .landing-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 18px;
+  }
+
+  .landing-card {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .landing-card h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 2rem;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+
+  .landing-card .tagline {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    margin: 0 0 28px;
+    line-height: 1.5;
+  }
+
+  .landing-block {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  .landing-block h2 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 500;
+    font-size: 1.05rem;
+    margin: 0 0 4px;
+  }
+
+  .landing-block p {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+    line-height: 1.5;
+  }
+
+  .landing-error {
+    font-size: 0.85rem;
+    color: var(--danger);
+    margin: 10px 0 0;
+  }
+
+  .divider-word {
+    text-align: center;
+    color: var(--ink-soft);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 6px 0;
+  }
+
+  /* ---------- Shared app chrome ---------- */
+
+  header.top {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 20;
+    background: var(--ground);
+    padding: 18px 18px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .title-wrap h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: 1.65rem;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .title-wrap .list-name {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .stat {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .icon-btn svg { width: 16px; height: 16px; stroke: var(--ink-soft); }
+
+  .search-wrap {
+    margin-top: 12px;
+    position: relative;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    stroke: var(--ink-soft);
+    pointer-events: none;
+  }
+
+  #search {
+    width: 100%;
+    font: inherit;
+    font-size: 0.95rem;
+    padding: 10px 12px 10px 36px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  #search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #search::placeholder { color: var(--ink-soft); }
+
+  .chips {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    font: inherit;
+    font-size: 0.78rem;
+    font-family: "IBM Plex Mono", monospace;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+    line-height: 1.4;
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  main {
+    flex: 1;
+    padding: 14px 18px 100px;
+    max-width: 640px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .venue-group { margin-bottom: 22px; }
+
+  .venue-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 8px 2px;
+  }
+
+  .venue-heading h2 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 500;
+    font-size: 1.05rem;
+    margin: 0;
+  }
+
+  .venue-heading .count {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+  }
+
+  .card:hover { background: var(--surface-2); }
+  .card + .card { border-top: 1px solid var(--line); }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .edit-icon {
+    width: 14px;
+    height: 14px;
+    stroke: var(--ink-soft);
+    opacity: 0.55;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+
+  .card:hover .edit-icon, .card:focus-visible .edit-icon {
+    stroke: var(--accent);
+    opacity: 0.9;
+  }
+
+  .name {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 500;
+    font-size: 1.02rem;
+  }
+
+  .role-badge {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.68rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+
+  .comments {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-soft);
+  }
+
+  .empty h3 {
+    font-family: "Fraunces", Georgia, serif;
+    color: var(--ink);
+    font-weight: 500;
+    margin: 0 0 6px;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-soft);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.8rem;
+  }
+
+  .fab {
+    position: fixed;
+    right: 18px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: none;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 30;
+  }
+
+  .fab svg { width: 24px; height: 24px; stroke: var(--accent-ink); }
+
+  .fab:focus-visible, .chip:focus-visible, .card:focus-visible, .icon-btn:focus-visible,
+  button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20,16,12,0.45);
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+
+  .backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 41;
+    background: var(--surface);
+    border-radius: 18px 18px 0 0;
+    box-shadow: var(--shadow);
+    padding: 20px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+    max-width: 640px;
+    margin: 0 auto;
+    transform: translateY(100%);
+    transition: transform 0.22s cubic-bezier(.32,.72,0,1);
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .sheet.open { transform: translateY(0); }
+
+  .sheet h2 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.2rem;
+    margin: 0 0 14px;
+  }
+
+  .field { margin-bottom: 14px; }
+
+  .field label {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+
+  .field input, .field textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 0.95rem;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--ground);
+    color: var(--ink);
+  }
+
+  .field textarea { resize: vertical; min-height: 56px; }
+
+  .copy-row { display: flex; gap: 8px; }
+  .copy-row input { flex: 1; font-family: "IBM Plex Mono", monospace; font-size: 0.78rem; }
+
+  .sheet-actions { display: flex; gap: 10px; margin-top: 18px; }
+
+  .btn {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 11px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    flex: 1;
+  }
+
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.danger { background: var(--danger); border-color: var(--danger); color: var(--danger-ink); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn.full { width: 100%; flex: none; }
+
+  .delete-row { text-align: center; margin-top: 4px; }
+
+  .btn-text {
+    font: inherit;
+    font-size: 0.85rem;
+    background: none;
+    border: none;
+    padding: 8px;
+    cursor: pointer;
+  }
+
+  .btn-text.danger { color: var(--danger); }
+
+  .delete-confirm p { font-size: 0.9rem; color: var(--ink-soft); margin: 0 0 14px; }
+
+  .menu-divider { border: none; border-top: 1px solid var(--line); margin: 18px 0; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 8px);
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 0.85rem;
+    padding: 10px 16px;
+    border-radius: 999px;
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .banner {
+    margin: 0 18px 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet, .backdrop, .toast { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="landing" hidden>
+  <div class="landing-wrap">
+    <div class="landing-card">
+      <h1>The Regulars</h1>
+      <p class="tagline">A little black book for the people you meet while out — bartenders, servers, owners, the regulars you keep running into.</p>
+
+      <div class="landing-block">
+        <h2>Start your own list</h2>
+        <p>Give it a name if you like, then share the link it gives you with anyone who should be able to add to it.</p>
+        <div class="field">
+          <label for="newListName">List name (optional)</label>
+          <input id="newListName" type="text" placeholder="e.g. Me &amp; Jordan">
+        </div>
+        <button class="btn primary full" id="createListBtn">Create my list</button>
+        <p class="landing-error" id="createError" hidden></p>
+      </div>
+
+      <div class="divider-word">or</div>
+
+      <div class="landing-block">
+        <h2>Open a list someone shared</h2>
+        <p>Paste the link or code they sent you.</p>
+        <div class="field">
+          <label for="pasteLink">Link or code</label>
+          <input id="pasteLink" type="text" placeholder="https://… or a list code">
+        </div>
+        <button class="btn full" id="openLinkBtn">Open list</button>
+        <p class="landing-error" id="openError" hidden></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="title-row">
+      <div class="title-wrap">
+        <h1>The Regulars</h1>
+        <div class="list-name" id="listNameLabel"></div>
+      </div>
+      <div class="header-actions">
+        <span class="stat" id="stat"></span>
+        <button class="icon-btn" id="menuBtn" aria-label="List options">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+        </button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.6" y2="16.6"></line></svg>
+      <input id="search" type="text" placeholder="Search a name, a place, a role…" autocomplete="off">
+    </div>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <main id="main">
+    <div class="loading">gathering the list…</div>
+  </main>
+
+  <button class="fab" id="fabAdd" aria-label="Add someone new">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+  </button>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <h2 id="sheetTitle">Someone new</h2>
+  <form id="addForm">
+    <div id="formFields">
+      <div class="field">
+        <label for="fName">Name</label>
+        <input id="fName" name="name" type="text" required placeholder="e.g. Alister">
+      </div>
+      <div class="field">
+        <label for="fVenue">Where you met (optional)</label>
+        <input id="fVenue" name="venue" type="text" placeholder="e.g. Rainhard" list="venueList">
+        <datalist id="venueList"></datalist>
+      </div>
+      <div class="field">
+        <label for="fRole">Role or connection (optional)</label>
+        <input id="fRole" name="role" type="text" placeholder="e.g. Bartender" list="roleList">
+        <datalist id="roleList"></datalist>
+      </div>      <div class="field">
+        <label for="fComments">Notes (optional)</label>
+        <textarea id="fComments" name="comments" placeholder="Anything worth remembering…"></textarea>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn" id="cancelAdd">Cancel</button>
+        <button type="submit" class="btn primary" id="saveAdd">Save</button>
+      </div>
+      <div class="delete-row" id="deleteRow" hidden>
+        <button type="button" class="btn-text danger" id="deleteBtn">Delete this person</button>
+      </div>
+    </div>
+  </form>
+  <div class="delete-confirm" id="deleteConfirm" hidden>
+    <p id="deleteConfirmText"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="cancelDeleteBtn">Keep them</button>
+      <button type="button" class="btn danger" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="menuSheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+  <h2 id="menuTitle">List options</h2>
+  <div class="field">
+    <label for="shareLink">Your link</label>
+    <div class="copy-row">
+      <input id="shareLink" type="text" readonly>
+      <button type="button" class="btn" id="copyLinkBtn" style="flex:0 0 auto;">Copy</button>
+    </div>
+  </div>
+  <div class="field">
+    <label for="renameInput">List name</label>
+    <div class="copy-row">
+      <input id="renameInput" type="text" placeholder="e.g. Me &amp; Jordan">
+      <button type="button" class="btn" id="renameBtn" style="flex:0 0 auto;">Save</button>
+    </div>
+  </div>
+  <hr class="menu-divider">
+  <button type="button" class="btn full" id="newListBtn">Start a new, separate list</button>
+  <div class="sheet-actions">
+    <button type="button" class="btn full" id="closeMenuBtn">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  // ---- Configure your Supabase project here ----
+  var SUPABASE_URL = "https://hkhwllcyuqybzjsotndz.supabase.co";
+  var SUPABASE_ANON_KEY = "sb_publishable_XbLFETF37iv-kSBFVjcMmA_mpaPjU8U";
+  // ------------------------------------------------
+
+  var sb = null;
+  if (window.supabase && SUPABASE_URL.indexOf("YOUR_SUPABASE_URL") !== 0) {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+
+  var state = {
+    listId: null,
+    listName: "",
+    people: null,
+    query: "",
+    venueFilter: "all",
+    editingId: null,
+    channel: null
+  };
+
+  var landingEl = document.getElementById("landing");
+  var appEl = document.getElementById("app");
+  var mainEl = document.getElementById("main");
+  var statEl = document.getElementById("stat");
+  var listNameLabelEl = document.getElementById("listNameLabel");
+  var chipsEl = document.getElementById("chips");
+  var searchEl = document.getElementById("search");
+  var sheetEl = document.getElementById("sheet");
+  var backdropEl = document.getElementById("backdrop");
+  var fabEl = document.getElementById("fabAdd");
+  var cancelEl = document.getElementById("cancelAdd");
+  var formEl = document.getElementById("addForm");
+  var saveEl = document.getElementById("saveAdd");
+  var toastEl = document.getElementById("toast");
+  var formFieldsEl = document.getElementById("formFields");
+  var deleteRowEl = document.getElementById("deleteRow");
+  var deleteBtnEl = document.getElementById("deleteBtn");
+  var deleteConfirmEl = document.getElementById("deleteConfirm");
+  var deleteConfirmTextEl = document.getElementById("deleteConfirmText");
+  var cancelDeleteEl = document.getElementById("cancelDeleteBtn");
+  var confirmDeleteEl = document.getElementById("confirmDeleteBtn");
+
+  var menuBtnEl = document.getElementById("menuBtn");
+  var menuSheetEl = document.getElementById("menuSheet");
+  var shareLinkEl = document.getElementById("shareLink");
+  var copyLinkBtnEl = document.getElementById("copyLinkBtn");
+  var renameInputEl = document.getElementById("renameInput");
+  var renameBtnEl = document.getElementById("renameBtn");
+  var newListBtnEl = document.getElementById("newListBtn");
+  var closeMenuBtnEl = document.getElementById("closeMenuBtn");
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function roleClass(role) {
+    var s = String(role || "?");
+    var sum = 0;
+    for (var i = 0; i < s.length; i++) sum += s.charCodeAt(i);
+    return sum % 5;
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+  }
+
+  function rememberList(id) {
+    try { localStorage.setItem("regulars_last_list", id); } catch (e) {}
+  }
+  function forgetList() {
+    try { localStorage.removeItem("regulars_last_list"); } catch (e) {}
+  }
+  function getRememberedList() {
+    try { return localStorage.getItem("regulars_last_list"); } catch (e) { return null; }
+  }
+
+  function getParam(name) {
+    var m = new RegExp("[?&]" + name + "=([^&]*)").exec(location.search);
+    return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : null;
+  }
+
+  function setListInUrl(id) {
+    var url = new URL(location.href);
+    url.searchParams.set("list", id);
+    history.replaceState(null, "", url.toString());
+  }
+
+  function shareUrlFor(id) {
+    var url = new URL(location.href);
+    url.searchParams.set("list", id);
+    return url.toString();
+  }
+
+  function extractListId(raw) {
+    if (!raw) return null;
+    var m = /list=([0-9a-fA-F-]{36})/.exec(raw);
+    if (m) return m[1];
+    var trimmed = raw.trim();
+    if (/^[0-9a-fA-F-]{36}$/.test(trimmed)) return trimmed;
+    return null;
+  }
+
+  // ---------- Landing ----------
+
+  function showLanding() {
+    appEl.hidden = true;
+    landingEl.hidden = false;
+  }
+
+  document.getElementById("createListBtn").addEventListener("click", function () {
+    var errEl = document.getElementById("createError");
+    errEl.hidden = true;
+    if (!sb) { errEl.textContent = "Not connected right now — try again shortly."; errEl.hidden = false; return; }
+    var name = document.getElementById("newListName").value.trim();
+    sb.from("lists").insert({ name: name || null }).select().single().then(function (res) {
+      if (res.error || !res.data) {
+        errEl.textContent = "Couldn't create a list — try again.";
+        errEl.hidden = false;
+        return;
+      }
+      goToList(res.data.id);
+    });
+  });
+
+  document.getElementById("openLinkBtn").addEventListener("click", function () {
+    var errEl = document.getElementById("openError");
+    errEl.hidden = true;
+    var raw = document.getElementById("pasteLink").value.trim();
+    var id = extractListId(raw);
+    if (!id) {
+      errEl.textContent = "That doesn't look like a list link or code.";
+      errEl.hidden = false;
+      return;
+    }
+    goToList(id);
+  });
+
+  function goToList(id) {
+    rememberList(id);
+    setListInUrl(id);
+    boot(id);
+  }
+
+  // ---------- Sheet (add / edit / delete) ----------
+
+  function hideDeleteConfirm() {
+    deleteConfirmEl.hidden = true;
+    formFieldsEl.hidden = false;
+  }
+
+  function openSheet(person) {
+    state.editingId = person ? person.id : null;
+    document.getElementById("sheetTitle").textContent = person ? "Edit details" : "Someone new";
+    saveEl.textContent = person ? "Save changes" : "Save";
+    document.getElementById("fName").value = person ? (person.name || "") : "";
+    document.getElementById("fVenue").value = person ? (person.venue || "") : "";
+    document.getElementById("fRole").value = person ? (person.role || "") : "";
+    document.getElementById("fComments").value = person ? (person.comments || "") : "";
+    deleteRowEl.hidden = !person;
+    hideDeleteConfirm();
+    sheetEl.classList.add("open");
+    backdropEl.classList.add("open");
+    setTimeout(function () { document.getElementById("fName").focus(); }, 200);
+  }
+
+  function closeSheet() {
+    sheetEl.classList.remove("open");
+    backdropEl.classList.remove("open");
+    formEl.reset();
+    hideDeleteConfirm();
+    state.editingId = null;
+  }
+
+  function closeMenu() {
+    menuSheetEl.classList.remove("open");
+    backdropEl.classList.remove("open");
+  }
+
+  backdropEl.addEventListener("click", function () {
+    closeSheet();
+    closeMenu();
+  });
+
+  fabEl.addEventListener("click", function () { openSheet(null); });
+  cancelEl.addEventListener("click", closeSheet);
+
+  deleteBtnEl.addEventListener("click", function () {
+    var person = (state.people || []).filter(function (p) { return p.id === state.editingId; })[0];
+    deleteConfirmTextEl.textContent = "Delete " + (person ? person.name : "this person") + "? This can't be undone.";
+    formFieldsEl.hidden = true;
+    deleteConfirmEl.hidden = false;
+  });
+
+  cancelDeleteEl.addEventListener("click", hideDeleteConfirm);
+
+  confirmDeleteEl.addEventListener("click", function () {
+    if (!sb || !state.editingId) return;
+    var id = state.editingId;
+    var person = (state.people || []).filter(function (p) { return p.id === id; })[0];
+    confirmDeleteEl.disabled = true;
+    sb.from("people").delete().eq("id", id).then(function (res) {
+      confirmDeleteEl.disabled = false;
+      if (res.error) {
+        showToast("Couldn't delete that — try again.");
+        return;
+      }
+      closeSheet();
+      showToast("Removed " + (person ? person.name : "that entry") + ".");
+      loadPeople();
+    });
+  });
+
+  mainEl.addEventListener("click", function (e) {
+    var card = e.target.closest(".card");
+    if (!card) return;
+    var id = card.getAttribute("data-id");
+    var person = (state.people || []).filter(function (p) { return p.id === id; })[0];
+    if (person) openSheet(person);
+  });
+
+  mainEl.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var card = e.target.closest(".card");
+    if (!card) return;
+    e.preventDefault();
+    var id = card.getAttribute("data-id");
+    var person = (state.people || []).filter(function (p) { return p.id === id; })[0];
+    if (person) openSheet(person);
+  });
+
+  searchEl.addEventListener("input", function () {
+    state.query = searchEl.value.trim().toLowerCase();
+    render();
+  });
+
+  formEl.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!sb) {
+      showToast("Not connected right now — try again in a moment.");
+      return;
+    }
+    var name = document.getElementById("fName").value.trim();
+    var venue = document.getElementById("fVenue").value.trim();
+    var role = document.getElementById("fRole").value.trim();
+    var comments = document.getElementById("fComments").value.trim();
+    if (!name) return;
+
+    saveEl.disabled = true;
+    var editingId = state.editingId;
+
+    if (editingId) {
+      sb.from("people").update({ name: name, venue: venue, role: role, comments: comments }).eq("id", editingId).then(function (res) {
+        saveEl.disabled = false;
+        if (res.error) { showToast("Couldn't save that — try again."); return; }
+        closeSheet();
+        showToast("Updated " + name + ".");
+        loadPeople();
+      });
+    } else {
+      sb.from("people").insert({ list_id: state.listId, name: name, venue: venue, role: role, comments: comments }).then(function (res) {
+        saveEl.disabled = false;
+        if (res.error) { showToast("Couldn't save that — try again."); return; }
+        closeSheet();
+        showToast("Added " + name + " to the list.");
+        loadPeople();
+      });
+    }
+  });
+
+  // ---------- List menu ----------
+
+  menuBtnEl.addEventListener("click", function () {
+    shareLinkEl.value = shareUrlFor(state.listId);
+    renameInputEl.value = state.listName || "";
+    menuSheetEl.classList.add("open");
+    backdropEl.classList.add("open");
+  });
+
+  closeMenuBtnEl.addEventListener("click", closeMenu);
+
+  copyLinkBtnEl.addEventListener("click", function () {
+    var text = shareLinkEl.value;
+    var done = function () { showToast("Link copied."); };
+    var fail = function () {
+      shareLinkEl.removeAttribute("readonly");
+      shareLinkEl.focus();
+      shareLinkEl.select();
+      shareLinkEl.setAttribute("readonly", "");
+      showToast("Press Cmd/Ctrl+C to copy.");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fail);
+    } else {
+      fail();
+    }
+  });
+
+  renameBtnEl.addEventListener("click", function () {
+    if (!sb) return;
+    var name = renameInputEl.value.trim();
+    sb.from("lists").update({ name: name || null }).eq("id", state.listId).then(function (res) {
+      if (res.error) { showToast("Couldn't save the name — try again."); return; }
+      state.listName = name;
+      renderListName();
+      showToast("Saved.");
+    });
+  });
+
+  newListBtnEl.addEventListener("click", function () {
+    closeMenu();
+    forgetList();
+    var url = new URL(location.href);
+    url.searchParams.delete("list");
+    history.replaceState(null, "", url.toString());
+    state.listId = null;
+    if (state.channel) { sb.removeChannel(state.channel); state.channel = null; }
+    showLanding();
+  });
+
+  // ---------- Rendering ----------
+
+  function renderListName() {
+    listNameLabelEl.textContent = state.listName || "";
+  }
+
+  function groupByVenue(list) {
+    var groups = {};
+    list.forEach(function (p) {
+      var v = p.venue || "Somewhere unnamed";
+      if (!groups[v]) groups[v] = [];
+      groups[v].push(p);
+    });
+    var keys = Object.keys(groups);
+    keys.sort(function (a, b) { return a.localeCompare(b); });
+    return keys.map(function (k) {
+      var items = groups[k].slice().sort(function (a, b) {
+        return (a.name || "").localeCompare(b.name || "");
+      });
+      return { venue: k, items: items };
+    });
+  }
+
+  function renderChips(allVenues) {
+    var frag = document.createDocumentFragment();
+    var allChip = document.createElement("button");
+    allChip.className = "chip";
+    allChip.textContent = "All places";
+    allChip.setAttribute("aria-pressed", state.venueFilter === "all" ? "true" : "false");
+    allChip.addEventListener("click", function () { state.venueFilter = "all"; render(); });
+    frag.appendChild(allChip);
+
+    allVenues.forEach(function (v) {
+      var chip = document.createElement("button");
+      chip.className = "chip";
+      chip.textContent = v;
+      chip.setAttribute("aria-pressed", state.venueFilter === v ? "true" : "false");
+      chip.addEventListener("click", function () {
+        state.venueFilter = (state.venueFilter === v) ? "all" : v;
+        render();
+      });
+      frag.appendChild(chip);
+    });
+
+    chipsEl.innerHTML = "";
+    chipsEl.appendChild(frag);
+  }
+
+  function render() {
+    if (state.people === null) {
+      mainEl.innerHTML = '<div class="loading">gathering the list…</div>';
+      return;
+    }
+
+    var people = state.people;
+    var venueCounts = {};
+    people.forEach(function (p) {
+      var v = p.venue || "Somewhere unnamed";
+      venueCounts[v] = (venueCounts[v] || 0) + 1;
+    });
+    var venues = Object.keys(venueCounts).sort(function (a, b) { return a.localeCompare(b); });
+
+    statEl.textContent = people.length + " people · " + venues.length + " places";
+    renderChips(venues);
+
+    var filtered = people.filter(function (p) {
+      if (state.venueFilter !== "all" && p.venue !== state.venueFilter) return false;
+      if (!state.query) return true;
+      var hay = [p.name, p.venue, p.role, p.comments].join(" ").toLowerCase();
+      return hay.indexOf(state.query) !== -1;
+    });
+
+    if (filtered.length === 0) {
+      mainEl.innerHTML = '<div class="empty"><h3>No one matches yet</h3><p>Try a different name, place or role — or add them with the + button.</p></div>';
+      return;
+    }
+
+    var groups = groupByVenue(filtered);
+    var html = groups.map(function (g) {
+      var cards = g.items.map(function (p) {
+        var rc = roleClass(p.role);
+        var roleHtml = p.role
+          ? '<span class="role-badge" style="background:var(--role-' + rc + '-bg); color:var(--role-' + rc + '-fg);">' + escapeHtml(p.role) + "</span>"
+          : "";
+        var commentsHtml = p.comments ? '<div class="comments">' + escapeHtml(p.comments) + "</div>" : "";
+        var editIcon = '<svg class="edit-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
+        return (
+          '<div class="card" data-id="' + escapeHtml(p.id) + '" role="button" tabindex="0" aria-label="Edit ' + escapeHtml(p.name || "this entry") + '">' +
+            '<div class="card-top"><span class="name">' + escapeHtml(p.name || "Unnamed") + '</span><span class="card-meta">' + roleHtml + editIcon + "</span></div>" +
+            commentsHtml +
+          "</div>"
+        );
+      }).join("");
+      return (
+        '<div class="venue-group">' +
+          '<div class="venue-heading"><h2>' + escapeHtml(g.venue) + '</h2><span class="count">' + g.items.length + "</span></div>" +
+          '<div class="cards">' + cards + "</div>" +
+        "</div>"
+      );
+    }).join("");
+
+    mainEl.innerHTML = html;
+  }
+
+  // ---------- Data ----------
+
+  function loadPeople() {
+    if (!sb || !state.listId) return;
+    sb.from("people").select("*").eq("list_id", state.listId).then(function (res) {
+      if (res.error) {
+        mainEl.innerHTML = '<div class="banner">Couldn\'t load this list right now. Reopening the page usually fixes it.</div>';
+        return;
+      }
+      state.people = res.data || [];
+
+      var venueSet = {}, roleSet = {};
+      state.people.forEach(function (p) {
+        if (p.venue) venueSet[p.venue] = true;
+        if (p.role) roleSet[p.role] = true;
+      });
+      document.getElementById("venueList").innerHTML = Object.keys(venueSet).sort().map(function (v) {
+        return '<option value="' + escapeHtml(v) + '">';
+      }).join("");
+      document.getElementById("roleList").innerHTML = Object.keys(roleSet).sort().map(function (r) {
+        return '<option value="' + escapeHtml(r) + '">';
+      }).join("");
+
+      render();
+    });
+  }
+
+  function subscribeToPeople() {
+    if (!sb || !state.listId) return;
+    state.channel = sb.channel("people-" + state.listId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "people", filter: "list_id=eq." + state.listId }, function () {
+        loadPeople();
+      })
+      .subscribe();
+  }
+
+  function boot(listId) {
+    state.listId = listId;
+    state.people = null;
+    state.query = "";
+    state.venueFilter = "all";
+    searchEl.value = "";
+
+    landingEl.hidden = true;
+    appEl.hidden = false;
+    mainEl.innerHTML = '<div class="loading">gathering the list…</div>';
+
+    if (!sb) {
+      mainEl.innerHTML = '<div class="banner">This page isn\'t connected to its data store yet.</div>';
+      fabEl.style.display = "none";
+      return;
+    }
+
+    sb.from("lists").select("*").eq("id", listId).single().then(function (res) {
+      if (res.error || !res.data) {
+        forgetList();
+        showLanding();
+        document.getElementById("openError").textContent = "That list couldn't be found — it may have been removed.";
+        document.getElementById("openError").hidden = false;
+        return;
+      }
+      state.listName = res.data.name || "";
+      renderListName();
+      loadPeople();
+      subscribeToPeople();
+    });
+  }
+
+  function start() {
+    var fromUrl = getParam("list");
+    var fromStorage = getRememberedList();
+    var id = fromUrl || fromStorage;
+    if (id) {
+      boot(id);
+    } else {
+      showLanding();
+    }
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
