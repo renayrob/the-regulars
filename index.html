@@ -687,24 +687,36 @@
 
 <div class="sheet" id="menuSheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <h2 id="menuTitle">List options</h2>
-  <div class="field">
-    <label for="shareLink">Your link</label>
-    <div class="copy-row">
-      <input id="shareLink" type="text" readonly>
-      <button type="button" class="btn" id="copyLinkBtn" style="flex:0 0 auto;">Copy</button>
+  <div id="menuMainFields">
+    <div class="field">
+      <label for="shareLink">Your link</label>
+      <div class="copy-row">
+        <input id="shareLink" type="text" readonly>
+        <button type="button" class="btn" id="copyLinkBtn" style="flex:0 0 auto;">Copy</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="renameInput">List name</label>
+      <div class="copy-row">
+        <input id="renameInput" type="text" placeholder="e.g. Me &amp; Jordan">
+        <button type="button" class="btn" id="renameBtn" style="flex:0 0 auto;">Save</button>
+      </div>
+    </div>
+    <hr class="menu-divider">
+    <button type="button" class="btn full" id="newListBtn">Start a new, separate list</button>
+    <div class="delete-row" id="listDeleteRow">
+      <button type="button" class="btn-text danger" id="deleteListBtn">Delete this list</button>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="btn full" id="closeMenuBtn">Close</button>
     </div>
   </div>
-  <div class="field">
-    <label for="renameInput">List name</label>
-    <div class="copy-row">
-      <input id="renameInput" type="text" placeholder="e.g. Me &amp; Jordan">
-      <button type="button" class="btn" id="renameBtn" style="flex:0 0 auto;">Save</button>
+  <div class="delete-confirm" id="listDeleteConfirm" hidden>
+    <p id="listDeleteConfirmText"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="cancelListDeleteBtn">Keep it</button>
+      <button type="button" class="btn danger" id="confirmListDeleteBtn">Delete list</button>
     </div>
-  </div>
-  <hr class="menu-divider">
-  <button type="button" class="btn full" id="newListBtn">Start a new, separate list</button>
-  <div class="sheet-actions">
-    <button type="button" class="btn full" id="closeMenuBtn">Close</button>
   </div>
 </div>
 
@@ -762,6 +774,12 @@
   var renameBtnEl = document.getElementById("renameBtn");
   var newListBtnEl = document.getElementById("newListBtn");
   var closeMenuBtnEl = document.getElementById("closeMenuBtn");
+  var menuMainFieldsEl = document.getElementById("menuMainFields");
+  var deleteListBtnEl = document.getElementById("deleteListBtn");
+  var listDeleteConfirmEl = document.getElementById("listDeleteConfirm");
+  var listDeleteConfirmTextEl = document.getElementById("listDeleteConfirmText");
+  var cancelListDeleteEl = document.getElementById("cancelListDeleteBtn");
+  var confirmListDeleteEl = document.getElementById("confirmListDeleteBtn");
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -889,9 +907,15 @@
     state.editingId = null;
   }
 
+  function hideListDeleteConfirm() {
+    listDeleteConfirmEl.hidden = true;
+    menuMainFieldsEl.hidden = false;
+  }
+
   function closeMenu() {
     menuSheetEl.classList.remove("open");
     backdropEl.classList.remove("open");
+    hideListDeleteConfirm();
   }
 
   backdropEl.addEventListener("click", function () {
@@ -990,6 +1014,7 @@
   menuBtnEl.addEventListener("click", function () {
     shareLinkEl.value = shareUrlFor(state.listId);
     renameInputEl.value = state.listName || "";
+    hideListDeleteConfirm();
     menuSheetEl.classList.add("open");
     backdropEl.classList.add("open");
   });
@@ -1033,6 +1058,38 @@
     state.listId = null;
     if (state.channel) { sb.removeChannel(state.channel); state.channel = null; }
     showLanding();
+  });
+
+  deleteListBtnEl.addEventListener("click", function () {
+    var count = (state.people || []).length;
+    var label = state.listName ? "“" + state.listName + "”" : "this list";
+    listDeleteConfirmTextEl.textContent = "Delete " + label + "? This removes everyone in it (" + count + (count === 1 ? " person" : " people") + ") for everyone with the link, and can't be undone.";
+    menuMainFieldsEl.hidden = true;
+    listDeleteConfirmEl.hidden = false;
+  });
+
+  cancelListDeleteEl.addEventListener("click", hideListDeleteConfirm);
+
+  confirmListDeleteEl.addEventListener("click", function () {
+    if (!sb || !state.listId) return;
+    var id = state.listId;
+    confirmListDeleteEl.disabled = true;
+    sb.from("lists").delete().eq("id", id).then(function (res) {
+      confirmListDeleteEl.disabled = false;
+      if (res.error) {
+        showToast("Couldn't delete that list — try again.");
+        return;
+      }
+      closeMenu();
+      forgetList();
+      var url = new URL(location.href);
+      url.searchParams.delete("list");
+      history.replaceState(null, "", url.toString());
+      state.listId = null;
+      if (state.channel) { sb.removeChannel(state.channel); state.channel = null; }
+      showToast("List deleted.");
+      showLanding();
+    });
   });
 
   // ---------- Rendering ----------
